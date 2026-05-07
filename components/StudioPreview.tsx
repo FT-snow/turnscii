@@ -28,6 +28,11 @@ export default function StudioPreview({
           <p className="text-sm text-[var(--text-1)]">
             Drag for before/after. Zoom with slider.
           </p>
+          {output ? (
+            <p className="mt-1 text-[10px] uppercase tracking-[0.3em] text-[var(--text-2)]">
+              {output.width} x {output.height} chars
+            </p>
+          ) : null}
         </div>
         <div className="flex items-center gap-3">
           <span className="text-[10px] uppercase tracking-[0.3em] text-[var(--text-2)]">Zoom</span>
@@ -40,12 +45,18 @@ export default function StudioPreview({
             onChange={(event) => onZoomChange(Number(event.target.value))}
             className="w-28 accent-[var(--accent)]"
           />
+          <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)]">
+            {settings.zoom.toFixed(1)}x
+          </span>
         </div>
       </div>
 
       <div className="relative overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--bg-1)]">
         {sourceUrl ? (
           <div className="relative aspect-[16/9] w-full overflow-hidden">
+            <div className="absolute left-3 top-3 z-10 rounded border border-[var(--line)] bg-[var(--panel)] px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)]">
+              Original
+            </div>
             <div
               className="absolute inset-0"
               style={{
@@ -77,6 +88,9 @@ export default function StudioPreview({
                     settings.terminalMode ? "scanlines" : ""
                   }`}
                 >
+                  <div className="absolute right-3 top-3 z-10 rounded border border-[var(--line)] bg-[var(--panel)] px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)]">
+                    ASCII
+                  </div>
                   {settings.mode === "color" || settings.mode === "matrix" || settings.mode === "hybrid" ? (
                     <pre
                       className="ascii-text text-[var(--text-0)]"
@@ -95,6 +109,16 @@ export default function StudioPreview({
                   )}
                 </div>
               </motion.div>
+            ) : null}
+
+            {!output ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/30 text-xs uppercase tracking-[0.3em] text-[var(--text-1)]">
+                Rendering...
+              </div>
+            ) : null}
+
+            {settings.previewMode === "split" ? (
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-px bg-[var(--accent)]/60" />
             ) : null}
 
             {settings.previewMode === "wipe" ? (

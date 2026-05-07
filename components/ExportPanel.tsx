@@ -100,6 +100,11 @@ ${rows
         <p className="text-xs uppercase tracking-[0.3em] text-[var(--text-2)]">Export</p>
         <p className="text-xs text-[var(--text-2)]">Raw or rendered output</p>
       </div>
+
+      <div className="panel-strong rounded-lg p-3 text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)]">
+        Step 3: Choose format and download
+      </div>
+
       <div className="grid grid-cols-2 gap-2">
         <Button label="TXT" onClick={handleText} disabled={!output} />
         <Button label="HTML" onClick={handleHtml} disabled={!output} />
@@ -110,6 +115,17 @@ ${rows
           disabled={!output || mode === "color" || mode === "matrix" || mode === "hybrid"}
         />
       </div>
+      <div className="grid grid-cols-2 gap-2 text-[10px] text-[var(--text-2)]">
+        <span>TXT: plain ASCII text</span>
+        <span>HTML: color + code view</span>
+        <span>PNG: visual render image</span>
+        <span>SVG: monochrome modes</span>
+      </div>
+      {mode === "color" || mode === "matrix" || mode === "hybrid" ? (
+        <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)]">
+          SVG disabled in color/matrix/hybrid for visual consistency.
+        </p>
+      ) : null}
       <div className="text-xs text-[var(--text-2)]">
         GIF export and video capture are queued for the next build.
       </div>

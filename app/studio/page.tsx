@@ -36,6 +36,7 @@ export default function StudioPage() {
   const [output, setOutput] = useState<AsciiOutput | null>(null);
   const [wipe, setWipe] = useState(52);
   const [status, setStatus] = useState("Awaiting input");
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const lastUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -68,8 +69,18 @@ export default function StudioPage() {
     setStatus("Processing");
   }, []);
 
-  const applyPreset = useCallback((next: Partial<StudioSettings>) => {
+  const applyPreset = useCallback((preset: string) => {
+    const next = PRESETS[preset];
+    if (!next) return;
     setSettings((prev) => ({ ...prev, ...next }));
+    setActivePreset(preset);
+    setStatus(`Preset: ${preset}`);
+  }, []);
+
+  const resetSettings = useCallback(() => {
+    setSettings(defaultSettings);
+    setActivePreset(null);
+    setStatus("Reset to defaults");
   }, []);
 
   const renderImage = useCallback(async () => {
@@ -110,6 +121,12 @@ export default function StudioPage() {
           <p className="text-xs uppercase tracking-[0.3em] text-[var(--text-2)]">{status}</p>
         </div>
 
+        <div className="panel rounded-xl p-4 mb-6 grid gap-2 sm:grid-cols-3 text-[10px] uppercase tracking-[0.2em] text-[var(--text-2)]">
+          <span>Step 1: Upload your image</span>
+          <span>Step 2: Tune controls or use presets</span>
+          <span>Step 3: Export as TXT/PNG/SVG/HTML</span>
+        </div>
+
         <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="space-y-6">
             <StudioPreview
@@ -128,7 +145,11 @@ export default function StudioPage() {
 
           <StudioControls
             settings={settings}
+            activePreset={activePreset}
+            onApplyPreset={applyPreset}
+            onReset={resetSettings}
             onChange={(next) => {
+              setActivePreset(null);
               if (next.charset && next.charset.length < 2) {
                 return;
               }
@@ -155,7 +176,7 @@ export default function StudioPage() {
             <span className="uppercase tracking-[0.3em]">Preset Hint</span>
             <button
               className="text-[10px] uppercase tracking-[0.3em] text-[var(--text-1)]"
-              onClick={() => applyPreset(PRESETS.terminal)}
+              onClick={() => applyPreset("terminal")}
             >
               Apply Terminal
             </button>
